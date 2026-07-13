@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Salary Calculator and Market Intelligence Dashboard for staffing agencies"
+  />
+  <title>RateScope | Salary & Market Intelligence</title>
+
+  <style>
+    :root {
+      --bg: #181714;
+      --bg-soft: #211f1b;
+      --panel: #292620;
+      --panel-alt: #312d25;
+      --border: rgba(244, 234, 210, 0.12);
+
+      --cream: #f4ead2;
+      --cream-muted: #bfb49a;
+      --mustard: #d0a43c;
+      --avocado: #7f963f;
+      --terracotta: #c96943;
+      --danger: #e06c52;
+      --success: #91ad54;
+      --warning: #d4a83f;
+
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+
+      --sidebar-width: 88px;
+      --transition: 180ms ease;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      color-scheme: dark;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 85% 8%, rgba(208, 164, 60, 0.09), transparent 30%),
+        radial-gradient(circle at 15% 92%, rgba(127, 150, 63, 0.08), transparent 32%),
+        var(--bg);
+      color: var(--cream);
+      font-family:
+        Inter,
+        ui-sans-serif,
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button,
+    select {
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      height: 100vh;
+      padding: 24px 14px;
+      border-right: 1px solid var(--border);
+      background: rgba(24, 23, 20, 0.92);
+      backdrop-filter: blur(18px);
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 16px 16px 16px 6px;
+      background: var(--mustard);
+      color: var(--bg);
+      box-shadow: 0 8px 24px rgba(208, 164, 60, 0.22);
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: -0.08em;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .nav-button {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      min-height: 54px;
+      border: 1px solid transparent;
+      border-radius: 14px;
+      background: transparent;
+      color: var(--cream-muted);
+      transition:
+        background var(--transition),
+        color var(--transition),
+        border-color var(--transition),
+        transform var(--transition);
+    }
+
+    .nav-button:hover {
+      color: var(--cream);
+      background: rgba(244, 234, 210, 0.06);
+      transform: translateY(-1px);
+    }
+
+    .nav-button.active {
+      color: var(--bg);
+      background: var(--avocado);
+      border-color: rgba(244, 234, 210, 0.12);
+    }
+
+    .nav-button svg {
+      width: 22px;
+      height: 22px;
+      stroke-width: 1.8;
+    }
+
+    .nav-button::after {
+      content: attr(data-label);
+      position: absolute;
+      left: 66px;
+      z-index: 30;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-alt);
+      color: var(--cream);
+      box-shadow: var(--shadow);
+      font-size: 0.76rem;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-6px);
+      transition:
+        opacity var(--transition),
+        transform var(--transition);
+    }
+
+    .nav-button:hover::after {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .sidebar-footer {
+      width: 100%;
+    }
+
+    /* Main content */
+    .main-content {
+      width: 100%;
+      max-width: 1720px;
+      margin: 0 auto;
+      padding: 30px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .page-heading {
+      max-width: 780px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      color: var(--mustard);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--mustard);
+      box-shadow: 0 0 0 5px rgba(208, 164, 60, 0.12);
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2rem, 4vw, 4rem);
+      font-weight: 500;
+      line-height: 0.98;
+      letter-spacing: -0.045em;
+    }
+
+    .page-heading p {
+      margin-bottom: 0;
+      color: var(--cream-muted);
+      font-size: 0.98rem;
+      line-height: 1.65;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex: 0 0 auto;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(49, 45, 37, 0.72);
+      color: var(--cream-muted);
+      font-size: 0.82rem;
+    }
+
+    .status-indicator {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 5px rgba(145, 173, 84, 0.1);
+    }
+
+    .filter-panel {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: rgba(41, 38, 32, 0.82);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    label {
+      color: var(--cream-muted);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    select,
+    input {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      outline: none;
+      background: var(--bg-soft);
+      color: var(--cream);
+      transition:
+        border-color var(--transition),
+        box-shadow var(--transition),
+        background var(--transition);
+    }
+
+    select {
+      appearance: none;
+      padding: 0 44px 0 14px;
+      background-image:
+        linear-gradient(45deg, transparent 50%, var(--cream-muted) 50%),
+        linear-gradient(135deg, var(--cream-muted) 50%, transparent 50%);
+      background-position:
+        calc(100% - 18px) 20px,
+        calc(100% - 12px) 20px;
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+    }
+
+    input {
+      padding: 0 14px;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: rgba(208, 164, 60, 0.72);
+      background: #25221d;
+      box-shadow: 0 0 0 4px rgba(208, 164, 60, 0.1);
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: linear-gradient(145deg, rgba(49, 45, 37, 0.9), rgba(36, 33, 28, 0.98));
+      box-shadow: var(--shadow);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(244, 234, 210, 0.2), transparent);
+    }
+
+    .kpi-card {
+      grid-column: span 4;
+      min-height: 188px;
+      padding: 22px;
+    }
+
+    .kpi-card.mustard {
+      --accent: var(--mustard);
+    }
+
+    .kpi-card.avocado {
+      --accent: var(--avocado);
+    }
+
+    .kpi-card.terracotta {
+      --accent: var(--terracotta);
+    }
+
+    .kpi-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .kpi-label {
+      color: var(--cream-muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .kpi-icon {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--accent) 20%, transparent);
+      color: var(--accent);
+    }
+
+    .kpi-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .kpi-value {
+      margin-bottom: 9px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2rem, 3vw, 3.1rem);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .kpi-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--cream-muted);
+      font-size: 0.82rem;
+    }
+
+    .trend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .audit-card {
+      grid-column: span 5;
+      min-height: 414px;
+      padding: 26px;
+    }
+
+    .table-card {
+      grid-column: span 7;
+      min-height: 414px;
+      padding: 26px;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .card-title-row h2 {
+      margin-bottom: 8px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.45rem;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+    }
+
+    .card-title-row p {
+      margin-bottom: 0;
+      color: var(--cream-muted);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .section-badge {
+      flex: 0 0 auto;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(24, 23, 20, 0.45);
+      color: var(--cream-muted);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .bill-rate-input-wrap {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .currency-symbol {
+      position: absolute;
+      top: 50%;
+      left: 16px;
+      color: var(--mustard);
+      font-size: 1.1rem;
+      font-weight: 800;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    #billRateInput {
+      height: 62px;
+      padding-left: 38px;
+      padding-right: 64px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.75rem;
+    }
+
+    .rate-unit {
+      position: absolute;
+      top: 50%;
+      right: 16px;
+      color: var(--cream-muted);
+      font-size: 0.8rem;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .audit-button {
+      width: 100%;
+      min-height: 48px;
+      margin-bottom: 20px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: var(--mustard);
+      color: var(--bg);
+      font-weight: 900;
+      transition:
+        transform var(--transition),
+        filter var(--transition);
+    }
+
+    .audit-button:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .audit-button:active {
+      transform: translateY(0);
+    }
+
+    .audit-result {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: rgba(24, 23, 20, 0.48);
+    }
+
+    .score-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .score-label {
+      color: var(--cream-muted);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .score-number {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.6rem;
+    }
+
+    .score-meter {
+      height: 9px;
+      margin-bottom: 15px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(244, 234, 210, 0.09);
+    }
+
+    .score-meter-fill {
+      width: 50%;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--warning);
+      transition:
+        width 400ms ease,
+        background 250ms ease;
+    }
+
+    .audit-message {
+      margin-bottom: 5px;
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .audit-subtext {
+      margin-bottom: 0;
+      color: var(--cream-muted);
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+
+    .table-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(24, 23, 20, 0.4);
+    }
+
+    .view-toggle {
+      min-height: 34px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--cream-muted);
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    .view-toggle.active {
+      background: var(--avocado);
+      color: var(--bg);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+    }
+
+    th,
+    td {
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      color: var(--cream-muted);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    td {
+      font-size: 0.88rem;
+    }
+
+    tbody tr {
+      transition: background var(--transition);
+    }
+
+    tbody tr:hover {
+      background: rgba(244, 234, 210, 0.035);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .rank-cell {
+      width: 52px;
+      color: var(--cream-muted);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.05rem;
+    }
+
+    .state-cell {
+      font-weight: 800;
+    }
+
+    .salary-cell {
+      color: var(--cream);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .availability-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .availability-badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .availability-high {
+      background: rgba(145, 173, 84, 0.13);
+      color: var(--success);
+    }
+
+    .availability-medium {
+      background: rgba(208, 164, 60, 0.13);
+      color: var(--warning);
+    }
+
+    .availability-low {
+      background: rgba(224, 108, 82, 0.13);
+      color: var(--danger);
+    }
+
+    .delta-positive {
+      color: var(--terracotta);
+      font-weight: 800;
+    }
+
+    .delta-negative {
+      color: var(--success);
+      font-weight: 800;
+    }
+
+    .insight-strip {
+      grid-column: span 12;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 1fr;
+      min-height: 116px;
+    }
+
+    .insight-block {
+      padding: 22px;
+      border-right: 1px solid var(--border);
+    }
+
+    .insight-block:last-child {
+      border-right: 0;
+    }
+
+    .insight-label {
+      margin-bottom: 7px;
+      color: var(--cream-muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .insight-value {
+      margin-bottom: 4px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.35rem;
+    }
+
+    .insight-copy {
+      margin-bottom: 0;
+      color: var(--cream-muted);
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 50;
+      max-width: 360px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel-alt);
+      color: var(--cream);
+      box-shadow: var(--shadow);
+      font-size: 0.84rem;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition:
+        opacity 220ms ease,
+        transform 220ms ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1080px) {
+      .kpi-card {
+        grid-column: span 6;
+      }
+
+      .kpi-card:last-of-type {
+        grid-column: span 12;
+      }
+
+      .audit-card,
+      .table-card {
+        grid-column: span 12;
+      }
+    }
+
+    @media (max-width: 780px) {
+      :root {
+        --sidebar-width: 100%;
+      }
+
+      .app-shell {
+        display: block;
+        padding-bottom: 78px;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: auto;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        flex-direction: row;
+        width: 100%;
+        height: 72px;
+        padding: 10px 14px;
+        border-top: 1px solid var(--border);
+        border-right: 0;
+      }
+
+      .brand-mark,
+      .sidebar-footer {
+        display: none;
+      }
+
+      .sidebar-nav {
+        flex-direction: row;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .nav-button {
+        max-width: 76px;
+        min-height: 50px;
+      }
+
+      .nav-button::after {
+        display: none;
+      }
+
+      .main-content {
+        padding: 22px 16px;
+      }
+
+      .topbar {
+        flex-direction: column;
+      }
+
+      .status-pill {
+        align-self: flex-start;
+      }
+
+      .filter-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi-card {
+        grid-column: span 12;
+      }
+
+      .card-title-row {
+        flex-direction: column;
+      }
+
+      .table-controls {
+        align-self: flex-start;
+      }
+
+      .insight-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .insight-block {
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .insight-block:last-child {
+        border-bottom: 0;
+      }
+    }
+
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 2.45rem;
+      }
+
+      .filter-panel,
+      .kpi-card,
+      .audit-card,
+      .table-card {
+        border-radius: 17px;
+      }
+
+      .filter-panel,
+      .audit-card,
+      .table-card {
+        padding: 18px;
+      }
+
+      .kpi-card {
+        min-height: 170px;
+      }
+
+      .status-pill {
+        font-size: 0.74rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <a class="brand-mark" href="#dashboard" aria-label="RateScope home">RS</a>
+
+      <nav class="sidebar-nav">
+        <button class="nav-button active" type="button" data-label="Dashboard" aria-label="Dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="2"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="2"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="2"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="2"></rect>
+          </svg>
+        </button>
+
+        <button class="nav-button" type="button" data-label="Market Insights" aria-label="Market Insights">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M4 19V9"></path>
+            <path d="M10 19V5"></path>
+            <path d="M16 19v-7"></path>
+            <path d="M22 19V3"></path>
+          </svg>
+        </button>
+
+        <button class="nav-button" type="button" data-label="Settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21H9.6v-.1A1.7 1.7 0 0 0 8.2 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3V9.6h.1A1.7 1.7 0 0 0 4.6 8.2a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3h4v.1A1.7 1.7 0 0 0 15.8 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9c.4.23.73.57.96 1 .23.42.36.9.36 1.4h.1v1.2h-.1c0 .5-.13.98-.36 1.4-.23.43-.56.77-.96 1Z"></path>
+          </svg>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="nav-button" type="button" data-label="Help" aria-label="Help">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.7c-.8.8-1.9 1.2-1.9 2.8"></path>
+            <path d="M12 17h.01"></path>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content" id="dashboard">
+      <header class="topbar">
+        <div class="page-heading">
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            Staffing Market Intelligence
+          </div>
+          <h1>Price talent with confidence.</h1>
+          <p>
+            Compare salary benchmarks, evaluate client bill rates, and identify stronger
+            sourcing markets from one streamlined dashboard.
+          </p>
+        </div>
+
+        <div class="status-pill">
+          <span class="status-indicator"></span>
+          Mock market data loaded
+        </div>
+      </header>
+
+      <section class="filter-panel" aria-label="Market filters">
+        <div class="field-group">
+          <label for="jobTitleSelect">Job Title</label>
+          <select id="jobTitleSelect"></select>
+        </div>
+
+        <div class="field-group">
+          <label for="experienceSelect">Experience Level</label>
+          <select id="experienceSelect">
+            <option value="junior">Junior</option>
+            <option value="mid" selected>Mid</option>
+            <option value="senior">Senior</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="stateSelect">Primary State</label>
+          <select id="stateSelect"></select>
+        </div>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="card kpi-card mustard">
+          <div class="kpi-header">
+            <span class="kpi-label">Average Annual Salary</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M4 7h16v10H4z"></path>
+                <path d="M8 7V5h8v2"></path>
+                <path d="M12 10v4"></path>
+                <path d="M10 12h4"></path>
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="salaryKpi">$0</div>
+          <div class="kpi-meta">
+            <span id="salaryContext">Selected market</span>
+            <span class="trend-chip" id="salaryTrend">—</span>
+          </div>
+        </article>
+
+        <article class="card kpi-card avocado">
+          <div class="kpi-header">
+            <span class="kpi-label">Hourly Market Rate</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 7v5l3 2"></path>
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="hourlyKpi">$0.00</div>
+          <div class="kpi-meta">
+            <span>Annual salary ÷ 2,080</span>
+            <span class="trend-chip">Base pay</span>
+          </div>
+        </article>
+
+        <article class="card kpi-card terracotta">
+          <div class="kpi-header">
+            <span class="kpi-label">Sourcing Heat Level</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M12 3c2.5 3 4 5.2 4 8a4 4 0 1 1-8 0c0-1.8.8-3.6 2.3-5.4"></path>
+                <path d="M12 14c1.2 1.2 1.8 2.1 1.8 3a1.8 1.8 0 1 1-3.6 0c0-.8.5-1.8 1.8-3Z"></path>
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="heatKpi">—</div>
+          <div class="kpi-meta">
+            <span id="heatContext">Talent availability</span>
+            <span class="trend-chip" id="heatChip">—</span>
+          </div>
+        </article>
+
+        <article class="card audit-card">
+          <div class="card-title-row">
+            <div>
+              <h2>Client Bill Rate Auditor</h2>
+              <p>
+                Compare a proposed hourly bill rate against the selected market benchmark.
+              </p>
+            </div>
+            <span class="section-badge">Rate Check</span>
+          </div>
+
+          <div class="field-group">
+            <label for="billRateInput">Proposed Bill Rate</label>
+            <div class="bill-rate-input-wrap">
+              <span class="currency-symbol">$</span>
+              <input
+                id="billRateInput"
+                type="number"
+                min="0"
+                step="0.01"
+                placeholder="95.00"
+                inputmode="decimal"
+              />
+              <span class="rate-unit">/ hr</span>
+            </div>
+          </div>
+
+          <button class="audit-button" id="auditButton" type="button">
+            Audit Client Rate
+          </button>
+
+          <div class="audit-result" aria-live="polite">
+            <div class="score-header">
+              <span class="score-label">Market Comparison Score</span>
+              <span class="score-number" id="scoreNumber">—</span>
+            </div>
+            <div class="score-meter" aria-hidden="true">
+              <div class="score-meter-fill" id="scoreMeterFill"></div>
+            </div>
+            <p class="audit-message" id="auditMessage">
+              Enter a bill rate to evaluate competitiveness.
+            </p>
+            <p class="audit-subtext" id="auditSubtext">
+              The benchmark includes estimated employer burden and agency markup.
+            </p>
+          </div>
+        </article>
+
+        <article class="card table-card">
+          <div class="card-title-row">
+            <div>
+              <h2>Geographic Salary Breakdown</h2>
+              <p id="tableSubtitle">
+                Ranked state-level market data for the selected role.
+              </p>
+            </div>
+
+            <div class="table-controls" aria-label="Salary ranking controls">
+              <button class="view-toggle active" type="button" data-view="highest">
+                Highest
+              </button>
+              <button class="view-toggle" type="button" data-view="lowest">
+                Lowest
+              </button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>State</th>
+                  <th>Avg. Salary</th>
+                  <th>Hourly</th>
+                  <th>vs. Selected</th>
+                  <th>Availability</th>
+                </tr>
+              </thead>
+              <tbody id="salaryTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card insight-strip">
+          <div class="insight-block">
+            <div class="insight-label">Recommended Client Bill Rate</div>
+            <div class="insight-value" id="recommendedBillRate">$0/hr</div>
+            <p class="insight-copy">
+              Uses estimated payroll burden plus a sustainable staffing markup.
+            </p>
+          </div>
+
+          <div class="insight-block">
+            <div class="insight-label">Best Value Sourcing Market</div>
+            <div class="insight-value" id="bestValueState">—</div>
+            <p class="insight-copy" id="bestValueCopy">
+              Balanced salary cost and talent availability.
+            </p>
+          </div>
+
+          <div class="insight-block">
+            <div class="insight-label">Selected Market Spread</div>
+            <div class="insight-value" id="marketSpread">—</div>
+            <p class="insight-copy">
+              Difference between the lowest and highest state salary in this dataset.
+            </p>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    "use strict";
+
+    /**
+     * Mock salary market dataset.
+     * Salaries represent annual base pay estimates by role, experience level, and state.
+     * Availability describes relative sourcing supply in each market.
+     */
+    const MARKET_DATA = {
+      "Software Engineer": {
+        junior: {
+          California: { salary: 108000, availability: "Medium" },
+          Texas: { salary: 88000, availability: "High" },
+          Michigan: { salary: 82000, availability: "High" },
+          NewYork: { salary: 102000, availability: "Medium" },
+          Florida: { salary: 79000, availability: "High" }
+        },
+        mid: {
+          California: { salary: 142000, availability: "Medium" },
+          Texas: { salary: 116000, availability: "High" },
+          Michigan: { salary: 108000, availability: "Medium" },
+          NewYork: { salary: 136000, availability: "Medium" },
+          Florida: { salary: 104000, availability: "High" }
+        },
+        senior: {
+          California: { salary: 181000, availability: "Low" },
+          Texas: { salary: 148000, availability: "Medium" },
+          Michigan: { salary: 139000, availability: "Medium" },
+          NewYork: { salary: 174000, availability: "Low" },
+          Florida: { salary: 134000, availability: "Medium" }
+        }
+      },
+
+      "Project Manager": {
+        junior: {
+          California: { salary: 81000, availability: "High" },
+          Texas: { salary: 70000, availability: "High" },
+          Michigan: { salary: 67000, availability: "High" },
+          NewYork: { salary: 79000, availability: "Medium" },
+          Florida: { salary: 65000, availability: "High" }
+        },
+        mid: {
+          California: { salary: 112000, availability: "Medium" },
+          Texas: { salary: 96000, availability: "High" },
+          Michigan: { salary: 92000, availability: "High" },
+          NewYork: { salary: 108000, availability: "Medium" },
+          Florida: { salary: 89000, availability: "High" }
+        },
+        senior: {
+          California: { salary: 145000, availability: "Low" },
+          Texas: { salary: 124000, availability: "Medium" },
+          Michigan: { salary: 118000, availability: "Medium" },
+          NewYork: { salary: 140000, availability: "Low" },
+          Florida: { salary: 114000, availability: "Medium" }
+        }
+      },
+
+      "Data Analyst": {
+        junior: {
+          California: { salary: 78000, availability: "High" },
+          Texas: { salary: 66000, availability: "High" },
+          Michigan: { salary: 63000, availability: "High" },
+          NewYork: { salary: 75000, availability: "Medium" },
+          Florida: { salary: 61000, availability: "High" }
+        },
+        mid: {
+          California: { salary: 104000, availability: "Medium" },
+          Texas: { salary: 88000, availability: "High" },
+          Michigan: { salary: 84000, availability: "High" },
+          NewYork: { salary: 99000, availability: "Medium" },
+          Florida: { salary: 81000, availability: "High" }
+        },
+        senior: {
+          California: { salary: 132000, availability: "Low" },
+          Texas: { salary: 112000, availability: "Medium" },
+          Michigan: { salary: 106000, availability: "Medium" },
+          NewYork: { salary: 127000, availability: "Low" },
+          Florida: { salary: 102000, availability: "Medium" }
+        }
+      }
+    };
+
+    const STATE_LABELS = {
+      California: "California",
+      Texas: "Texas",
+      Michigan: "Michigan",
+      NewYork: "New York",
+      Florida: "Florida"
+    };
+
+    const APP_CONFIG = {
+      annualHours: 2080,
+      employerBurdenMultiplier: 1.22,
+      targetMarkupMultiplier: 1.38,
+      defaultJob: "Software Engineer",
+      defaultExperience: "mid",
+      defaultState: "Michigan"
+    };
+
+    const appState = {
+      jobTitle: APP_CONFIG.defaultJob,
+      experience: APP_CONFIG.defaultExperience,
+      state: APP_CONFIG.defaultState,
+      tableView: "highest"
+    };
+
+    const dom = {
+      jobTitleSelect: document.getElementById("jobTitleSelect"),
+      experienceSelect: document.getElementById("experienceSelect"),
+      stateSelect: document.getElementById("stateSelect"),
+      salaryKpi: document.getElementById("salaryKpi"),
+      salaryContext: document.getElementById("salaryContext"),
+      salaryTrend: document.getElementById("salaryTrend"),
+      hourlyKpi: document.getElementById("hourlyKpi"),
+      heatKpi: document.getElementById("heatKpi"),
+      heatContext: document.getElementById("heatContext"),
+      heatChip: document.getElementById("heatChip"),
+      billRateInput: document.getElementById("billRateInput"),
+      auditButton: document.getElementById("auditButton"),
+      scoreNumber: document.getElementById("scoreNumber"),
+      scoreMeterFill: document.getElementById("scoreMeterFill"),
+      auditMessage: document.getElementById("auditMessage"),
+      auditSubtext: document.getElementById("auditSubtext"),
+      salaryTableBody: document.getElementById("salaryTableBody"),
+      tableSubtitle: document.getElementById("tableSubtitle"),
+      recommendedBillRate: document.getElementById("recommendedBillRate"),
+      bestValueState: document.getElementById("bestValueState"),
+      bestValueCopy: document.getElementById("bestValueCopy"),
+      marketSpread: document.getElementById("marketSpread"),
+      toast: document.getElementById("toast")
+    };
+
+    const formatCurrency = (value, maximumFractionDigits = 0) =>
+      new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits
+      }).format(value);
+
+    const formatPercentage = (value) =>
+      new Intl.NumberFormat("en-US", {
+        style: "percent",
+        maximumFractionDigits: 0
+      }).format(value);
+
+    function getSelectedMarket() {
+      return MARKET_DATA[appState.jobTitle][appState.experience][appState.state];
+    }
+
+    function getRoleMarkets() {
+      return MARKET_DATA[appState.jobTitle][appState.experience];
+    }
+
+    function getHourlyRate(annualSalary) {
+      return annualSalary / APP_CONFIG.annualHours;
+    }
+
+    function getRecommendedBillRate(annualSalary) {
+      const hourlyPay = getHourlyRate(annualSalary);
+      return (
+        hourlyPay *
+        APP_CONFIG.employerBurdenMultiplier *
+        APP_CONFIG.targetMarkupMultiplier
+      );
+    }
+
+    function getAvailabilityClass(availability) {
+      return `availability-${availability.toLowerCase()}`;
+    }
+
+    function populateFilters() {
+      Object.keys(MARKET_DATA).forEach((jobTitle) => {
+        const option = document.createElement("option");
+        option.value = jobTitle;
+        option.textContent = jobTitle;
+        option.selected = jobTitle === appState.jobTitle;
+        dom.jobTitleSelect.appendChild(option);
+      });
+
+      Object.keys(STATE_LABELS).forEach((stateKey) => {
+        const option = document.createElement("option");
+        option.value = stateKey;
+        option.textContent = STATE_LABELS[stateKey];
+        option.selected = stateKey === appState.state;
+        dom.stateSelect.appendChild(option);
+      });
+
+      dom.experienceSelect.value = appState.experience;
+    }
+
+    function updateKpis() {
+      const selectedMarket = getSelectedMarket();
+      const markets = Object.values(getRoleMarkets());
+      const nationalAverage =
+        markets.reduce((sum, market) => sum + market.salary, 0) / markets.length;
+
+      const salaryDelta = (selectedMarket.salary - nationalAverage) / nationalAverage;
+      const hourlyRate = getHourlyRate(selectedMarket.salary);
+
+      dom.salaryKpi.textContent = formatCurrency(selectedMarket.salary);
+      dom.salaryContext.textContent =
+        `${STATE_LABELS[appState.state]} · ${capitalize(appState.experience)} level`;
+
+      dom.salaryTrend.textContent =
+        salaryDelta === 0
+          ? "At average"
+          : `${salaryDelta > 0 ? "+" : ""}${formatPercentage(salaryDelta)} vs. dataset avg`;
+
+      dom.hourlyKpi.textContent = formatCurrency(hourlyRate, 2);
+
+      dom.heatKpi.textContent = selectedMarket.availability;
+      dom.heatContext.textContent =
+        selectedMarket.availability === "High"
+          ? "Larger reachable talent pool"
+          : selectedMarket.availability === "Medium"
+            ? "Balanced but competitive"
+            : "Scarce, high-demand talent";
+
+      dom.heatChip.textContent =
+        selectedMarket.availability === "High"
+          ? "Easier sourcing"
+          : selectedMarket.availability === "Medium"
+            ? "Moderate effort"
+            : "Harder sourcing";
+    }
+
+    function updateInsights() {
+      const roleMarkets = getRoleMarkets();
+      const entries = Object.entries(roleMarkets);
+      const selectedSalary = getSelectedMarket().salary;
+
+      const recommendedRate = getRecommendedBillRate(selectedSalary);
+      dom.recommendedBillRate.textContent = `${formatCurrency(recommendedRate, 2)}/hr`;
+
+      const bestValue = entries
+        .map(([state, market]) => ({
+          state,
+          ...market,
+          score:
+            market.salary *
+            (market.availability === "High"
+              ? 0.84
+              : market.availability === "Medium"
+                ? 0.96
+                : 1.12)
+        }))
+        .sort((a, b) => a.score - b.score)[0];
+
+      dom.bestValueState.textContent = STATE_LABELS[bestValue.state];
+      dom.bestValueCopy.textContent =
+        `${bestValue.availability} availability at ${formatCurrency(bestValue.salary)} average salary`;
+
+      const salaries = entries.map(([, market]) => market.salary);
+      const spread = Math.max(...salaries) - Math.min(...salaries);
+      dom.marketSpread.textContent = formatCurrency(spread);
+    }
+
+    function updateSalaryTable() {
+      const selectedSalary = getSelectedMarket().salary;
+      const direction = appState.tableView === "highest" ? -1 : 1;
+
+      const rows = Object.entries(getRoleMarkets())
+        .map(([state, market]) => ({
+          state,
+          label: STATE_LABELS[state],
+          ...market,
+          hourly: getHourlyRate(market.salary),
+          delta: (market.salary - selectedSalary) / selectedSalary
+        }))
+        .sort((a, b) => (a.salary - b.salary) * direction)
+        .slice(0, 5);
+
+      dom.salaryTableBody.innerHTML = rows
+        .map((row, index) => {
+          const deltaClass = row.delta >= 0 ? "delta-positive" : "delta-negative";
+          const deltaText =
+            row.delta === 0
+              ? "Selected"
+              : `${row.delta > 0 ? "+" : ""}${formatPercentage(row.delta)}`;
+
+          return `
+            <tr>
+              <td class="rank-cell">${String(index + 1).padStart(2, "0")}</td>
+              <td class="state-cell">${row.label}</td>
+              <td class="salary-cell">${formatCurrency(row.salary)}</td>
+              <td>${formatCurrency(row.hourly, 2)}</td>
+              <td class="${deltaClass}">${deltaText}</td>
+              <td>
+                <span class="availability-badge ${getAvailabilityClass(row.availability)}">
+                  ${row.availability}
+                </span>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      dom.tableSubtitle.textContent =
+        `${capitalize(appState.tableView)} average salaries for ${appState.jobTitle}, ${capitalize(appState.experience)} level`;
+    }
+
+    function auditBillRate() {
+      const proposedRate = Number.parseFloat(dom.billRateInput.value);
+
+      if (!Number.isFinite(proposedRate) || proposedRate <= 0) {
+        showToast("Enter a valid proposed bill rate greater than $0.");
+        dom.billRateInput.focus();
+        return;
+      }
+
+      const selectedMarket = getSelectedMarket();
+      const recommendedRate = getRecommendedBillRate(selectedMarket.salary);
+      const variance = (proposedRate - recommendedRate) / recommendedRate;
+      const comparisonScore = Math.max(
+        0,
+        Math.min(100, Math.round(50 + variance * 130))
+      );
+
+      let message;
+      let subtext;
+      let color;
+
+      if (variance < -0.15) {
+        message = `Under market by ${formatPercentage(Math.abs(variance))} — hard to source`;
+        subtext =
+          `The proposed rate is well below the estimated ${formatCurrency(recommendedRate, 2)}/hr market bill rate.`;
+        color = "var(--danger)";
+      } else if (variance < -0.05) {
+        message = `Slightly under market by ${formatPercentage(Math.abs(variance))}`;
+        subtext =
+          "Expect increased candidate fallout, tighter margins, or pressure to source in lower-cost states.";
+        color = "var(--terracotta)";
+      } else if (variance <= 0.12) {
+        message = "Market competitive";
+        subtext =
+          `The proposed rate is within a healthy range of the ${formatCurrency(recommendedRate, 2)}/hr benchmark.`;
+        color = "var(--success)";
+      } else {
+        message = `Above market by ${formatPercentage(variance)}`;
+        subtext =
+          "This rate should support faster sourcing and stronger candidate conversion, assuming requirements are realistic.";
+        color = "var(--mustard)";
+      }
+
+      dom.scoreNumber.textContent = `${comparisonScore}/100`;
+      dom.scoreMeterFill.style.width = `${comparisonScore}%`;
+      dom.scoreMeterFill.style.background = color;
+      dom.auditMessage.textContent = message;
+      dom.auditMessage.style.color = color;
+      dom.auditSubtext.textContent = subtext;
+    }
+
+    function resetAuditResult() {
+      const selectedSalary = getSelectedMarket().salary;
+      const suggestedRate = getRecommendedBillRate(selectedSalary);
+
+      dom.scoreNumber.textContent = "—";
+      dom.scoreMeterFill.style.width = "50%";
+      dom.scoreMeterFill.style.background = "var(--warning)";
+      dom.auditMessage.textContent = "Enter a bill rate to evaluate competitiveness.";
+      dom.auditMessage.style.color = "var(--cream)";
+      dom.auditSubtext.textContent =
+        `Current estimated benchmark: ${formatCurrency(suggestedRate, 2)}/hr.`;
+    }
+
+    function renderDashboard() {
+      updateKpis();
+      updateSalaryTable();
+      updateInsights();
+      resetAuditResult();
+    }
+
+    function capitalize(value) {
+      return value.charAt(0).toUpperCase() + value.slice(1);
+    }
+
+    let toastTimer;
+
+    function showToast(message) {
+      clearTimeout(toastTimer);
+      dom.toast.textContent = message;
+      dom.toast.classList.add("show");
+
+      toastTimer = window.setTimeout(() => {
+        dom.toast.classList.remove("show");
+      }, 2800);
+    }
+
+    function bindEvents() {
+      dom.jobTitleSelect.addEventListener("change", (event) => {
+        appState.jobTitle = event.target.value;
+        renderDashboard();
+      });
+
+      dom.experienceSelect.addEventListener("change", (event) => {
+        appState.experience = event.target.value;
+        renderDashboard();
+      });
+
+      dom.stateSelect.addEventListener("change", (event) => {
+        appState.state = event.target.value;
+        renderDashboard();
+      });
+
+      dom.auditButton.addEventListener("click", auditBillRate);
+
+      dom.billRateInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          auditBillRate();
+        }
+      });
+
+      document.querySelectorAll(".view-toggle").forEach((button) => {
+        button.addEventListener("click", () => {
+          document.querySelectorAll(".view-toggle").forEach((item) => {
+            item.classList.remove("active");
+          });
+
+          button.classList.add("active");
+          appState.tableView = button.dataset.view;
+          updateSalaryTable();
+        });
+      });
+
+      document.querySelectorAll(".nav-button").forEach((button) => {
+        button.addEventListener("click", () => {
+          document.querySelectorAll(".nav-button").forEach((item) => {
+            item.classList.remove("active");
+          });
+
+          button.classList.add("active");
+
+          if (button.dataset.label && button.dataset.label !== "Dashboard") {
+            showToast(`${button.dataset.label} is ready for a future module.`);
+          }
+        });
+      });
+    }
+
+    function initializeApp() {
+      populateFilters();
+      bindEvents();
+      renderDashboard();
+    }
+
+    initializeApp();
+  </script>
+</body>
+</html>
